@@ -36,25 +36,26 @@ Contesto: un solo Gruppo, meno di 40 capi, un solo Google Calendar condiviso.
 
 ### Resoconti
 
-- Contenuto: data della riunione, tipo (Co.Ca., Consiglio di Gruppo, Altro), testo libero e una lista di **incarichi emersi** che diventano task.
-- Tutti i capi possono scrivere e modificare un resoconto. Ogni resoconto mostra chi l'ha modificato per ultimo e quando.
-- Solo chi l'ha scritto può eliminarlo.
+- Contenuto: data della riunione, tipo (Co.Ca., Consiglio di Gruppo, Altro) e testo semplice (niente formattazione), con l'avviso di non scrivere dati sanitari o personali dei ragazzi.
+- Gli **incarichi emersi** si creano dal dettaglio del resoconto con "Aggiungi incarico": nascono già collegati alla riunione.
+- Tutti i capi possono scrivere e modificare un resoconto. Ogni resoconto mostra chi l'ha modificato per ultimo e quando. Se due capi modificano insieme, vale l'ultimo salvataggio.
+- Possono eliminarlo solo chi l'ha scritto e l'amministratore. Gli incarichi collegati restano e indicano che il resoconto è stato eliminato.
 - Nel dettaglio di un resoconto compaiono i task nati da quella riunione.
 
 ### Incarichi (task)
 
 - Campi: titolo, descrizione, **uno o più responsabili**, scadenza (facoltativa), stato.
 - Stati: **Da fare**, **In corso**, **Fatto**. Non c'è la priorità: basta la scadenza.
-- Tutti i capi possono creare e aggiornare qualsiasi task. Solo chi l'ha creato può eliminarlo.
+- Tutti i capi possono creare e aggiornare qualsiasi task. Possono eliminarlo solo chi l'ha creato e l'amministratore.
 - Due viste: *I miei incarichi* e *Tutti*, con filtro per stato.
 
 ### Prossimi appuntamenti
 
-Un pulsante apre il Google Calendar condiviso tramite il suo link di condivisione. Gli eventi restano gestiti dal segretario in Google Calendar: l'app non li legge e non li scrive.
+Nella home, il pulsante "Calendario" apre il Google Calendar pubblico del Gruppo (link `…/calendar/u/0/r?cid=…`, scritto nel codice e quindi visibile a chiunque). Il link funziona per chi ha un account Google e solo se il calendario è pubblico. Gli eventi restano gestiti dal segretario in Google Calendar: l'app non li legge e non li scrive, e non devono contenere dati personali.
 
 ### Avvisi su WhatsApp
 
-Dopo aver pubblicato un resoconto o assegnato un task, l'app propone "Condividi su WhatsApp". Il messaggio è già scritto e contiene il link diretto alla pagina, per esempio "Nuovo resoconto Co.Ca. del 12/03: [link]". Sul telefono si apre il menu di condivisione del sistema, sul computer WhatsApp Web. L'invio automatico nei gruppi WhatsApp non è previsto: l'API ufficiale è a pagamento e non è pensata per i gruppi.
+Nel dettaglio di un resoconto o di un incarico c'è il pulsante "Condividi". Il messaggio è già scritto e contiene solo il riferimento e il link diretto alla pagina, per esempio "Resoconto Co.Ca. — 12/03/2027: [link]" o "Incarico: [titolo]: [link]"; il testo del resoconto e la descrizione dell'incarico non vengono mai inviati. Dove c'è, si apre il menu di condivisione del sistema; altrimenti WhatsApp Web in una nuova scheda. L'invio automatico nei gruppi WhatsApp non è previsto: l'API ufficiale è a pagamento e non è pensata per i gruppi.
 
 ### Pagina di amministrazione (solo l'amministratore)
 
@@ -195,7 +196,7 @@ Ogni fase parte solo quando la precedente è conclusa e verificata. Le fasi non 
 | --- | --- | --- |
 | **0 — Preparazione** | Blocco e pulizia del progetto del Clan (vedi sopra); verifica in due passaggi sull'account dell'amministratore | Il progetto non contiene più dati né account del Clan |
 | **1 — Fondamenta** | Progetto Angular; nuovo sito di Hosting; accesso con Google e link via email; richieste di accesso con approvazione dell'amministratore, elenco capi, pagina di amministrazione; Security Rules con test automatici; prima pubblicazione; disattivazione del vecchio sito | Un capo approvato entra, chi non è approvato no, un'email bloccata non può chiedere l'accesso; tutti i test delle regole passano |
-| **2 — Resoconti e incarichi** | Resoconti con incarichi emersi; task con più responsabili; home; link al calendario; condivisione su WhatsApp | La Co.Ca. usa l'app per almeno una riunione reale |
+| **2 — Resoconti e incarichi** | Resoconti con incarichi emersi; task con più responsabili; home; link al calendario; condivisione su WhatsApp. **Sviluppata il 2026-12-03** | La Co.Ca. usa l'app per almeno una riunione reale |
 | **3 — Uso e ascolto** | Alcuni mesi di uso; raccolta dei commenti dei capi | La Co.Ca. decide se e cosa aggiungere |
 
 ## Rischi
@@ -205,7 +206,7 @@ Ogni fase parte solo quando la precedente è conclusa e verificata. Le fasi non 
 | Un account di un capo viene compromesso | Bassa | Può solo leggere e scrivere resoconti e task: la gestione dei capi è riservata all'amministratore; verifica in due passaggi consigliata a tutti |
 | Richieste di accesso di sconosciuti | Media | Al massimo una richiesta per email, solo per la propria email verificata; l'amministratore rifiuta o blocca. Gli account Firebase Auth di chi è rifiutato si cancellano a mano da Console |
 | L'amministratore non è disponibile e nessuno può entrare | Media | Accettato: è il prezzo del controllo esclusivo sugli ingressi |
-| Un capo scrive dati dei ragazzi in un resoconto (ad esempio allergie) | Media | Avviso nel modulo dei resoconti; linee guida d'uso approvate in Co.Ca.; eliminazione da parte dell'amministratore |
+| Un capo scrive dati dei ragazzi in un resoconto o nel titolo di un incarico (ad esempio allergie) | Media | Avviso nei moduli di resoconti e incarichi (il titolo dell'incarico finisce nei messaggi WhatsApp); linee guida d'uso approvate in Co.Ca.; eliminazione da parte dell'amministratore |
 | Progetto, codice e amministrazione dipendono da una sola persona: se Claudio lascia la Co.Ca. o perde l'accesso all'account, l'app resta senza gestione | Media | Rischio accettato (nessun altro Owner, per scelta). Restano documentazione e test automatici; un Owner aggiuntivo si può aggiungere in qualsiasi momento, gratis |
 | L'account dell'amministratore viene compromesso | Bassa | Verifica in due passaggi sull'account; l'account controlla sia il progetto Firebase sia la pagina di amministrazione |
 | Le quote gratuite cambiano | Bassa | Controllo annuale; nessuna dipendenza dal piano Blaze |
@@ -220,7 +221,8 @@ Ogni fase parte solo quando la precedente è conclusa e verificata. Le fasi non 
 - [x] Nessun ruolo; tutti i capi scrivono, modificano e assegnano
 - [x] Ingressi solo con approvazione dell'amministratore (richiesta propria o aggiunta diretta dell'amministratore); rifiuto semplice o con blocco (2026-12-03)
 - [x] Gestione dei capi riservata all'amministratore, nessuna pagina "Capi" per gli altri (2026-12-03)
-- [x] Eliminazione di resoconti e task solo da parte dell'autore
+- [x] Eliminazione di resoconti e task da parte dell'autore e dell'amministratore
+- [x] Fase 2 (2026-12-03): incarichi emersi creati dal dettaglio del resoconto; testo dei resoconti semplice; modifiche contemporanee: vale l'ultimo salvataggio; link pubblico al calendario nel codice
 - [x] Più responsabili per task; tre stati senza priorità
 - [x] Avvisi tramite condivisione su WhatsApp
 - [x] Accesso con Google, con il link via email come riserva
@@ -233,7 +235,7 @@ Ogni fase parte solo quando la precedente è conclusa e verificata. Le fasi non 
 **Aperte:**
 
 - [x] Nome del nuovo sito: `trec1planner` (https://trec1planner.web.app)
-- [ ] Link di condivisione del Google Calendar (serve in Fase 2)
+- [x] Link di condivisione del Google Calendar: link pubblico del calendario del Gruppo (2026-12-03)
 - [ ] Chi è titolare del trattamento: il Gruppo o un singolo capo?
 
 ## Conformità

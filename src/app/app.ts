@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
@@ -7,7 +8,7 @@ import { Administration } from './core/administration';
 import { Session } from './core/session';
 
 @Component({
-  imports: [RouterOutlet, RouterLink, MatToolbarModule, MatButtonModule, MatProgressBarModule],
+  imports: [RouterOutlet, RouterLink, MatToolbarModule, MatButtonModule, MatMenuModule, MatProgressBarModule],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -27,6 +28,17 @@ export class App {
     return (state.status === 'member' || state.status === 'not-invited') && state.isAdmin;
   });
   protected readonly pendingCount = this.administration.pendingCount;
+  protected readonly links = computed(() => {
+    const links: { path: string; label: string }[] = [];
+    if (this.state().status === 'member') {
+      links.push({ path: '/resoconti', label: 'Resoconti' }, { path: '/incarichi', label: 'Incarichi' });
+    }
+    if (this.isAdmin()) {
+      const pending = this.pendingCount();
+      links.push({ path: '/admin', label: pending > 0 ? `Amministrazione (${pending})` : 'Amministrazione' });
+    }
+    return links;
+  });
 
   constructor() {
     effect(() => {

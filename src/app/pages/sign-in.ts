@@ -11,8 +11,16 @@ import { Session } from '../core/session';
 @Component({
   selector: 'app-sign-in',
   imports: [ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule],
+  styles: `
+    .logo {
+      display: block;
+      margin: 0 auto 1rem;
+      border-radius: 50%;
+    }
+  `,
   template: `
     <main class="page">
+      <img class="logo" src="icons/icon-192x192.png" alt="Stemma AGESCI Trecastagni 1" width="120" height="120" />
       <h1>Accedi</h1>
       <p>Il planner è riservato ai capi della Comunità Capi. Chi entra per la prima volta può chiedere l'accesso.</p>
 

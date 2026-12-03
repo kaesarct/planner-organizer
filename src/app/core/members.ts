@@ -7,6 +7,11 @@ export interface Member {
   name: string;
 }
 
+// Chi è stato rimosso dai capi resta indicato con la sua email.
+export function nameOf(members: Member[], email: string): string {
+  return members.find((member) => member.email === email)?.name ?? email;
+}
+
 @Injectable({ providedIn: 'root' })
 export class Members {
   private readonly firestore = inject(FIRESTORE);

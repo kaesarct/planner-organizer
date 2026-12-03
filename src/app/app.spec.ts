@@ -32,6 +32,17 @@ describe('App', () => {
     expect(text).not.toContain('Amministrazione');
   });
 
+  it('un capo vede Resoconti e Incarichi, chi non è ancora invitato no', async () => {
+    const member = (await render({ status: 'member', email: 'c@example.com', isAdmin: false })).querySelector('.inline-nav')!;
+    expect(member.textContent).toContain('Resoconti');
+    expect(member.textContent).toContain('Incarichi');
+    expect(member.textContent).not.toContain('Amministrazione');
+    TestBed.resetTestingModule();
+    const guest = (await render({ status: 'not-invited', email: 'n@example.com', isAdmin: false })).querySelector('.inline-nav')!;
+    expect(guest.textContent).not.toContain('Resoconti');
+    expect(guest.textContent).toContain('Esci');
+  });
+
   it("l'amministratore vede il link all'amministrazione, senza numero se non ci sono richieste", async () => {
     const text = (await render({ status: 'member', email: 'a@example.com', isAdmin: true })).textContent!;
     expect(text).toContain('Esci');

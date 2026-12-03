@@ -3,10 +3,11 @@ import { FormControl, FormGroup, FormGroupDirective, ReactiveFormsModule, Valida
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { AccessRequest, AccessRequests, formatDate } from '../core/access-requests';
+import { AccessRequest, AccessRequests } from '../core/access-requests';
+import { formatDate } from '../core/dates';
 import { Administration, BlockedEmail } from '../core/administration';
 import { Member, Members } from '../core/members';
-import { Session } from '../core/session';
+import { Session, signedInUser } from '../core/session';
 
 const nameValidators = [Validators.required, Validators.maxLength(80), Validators.pattern(/\S/)];
 
@@ -110,10 +111,7 @@ export class Admin implements OnInit {
   private readonly membersService = inject(Members);
   private readonly requests = inject(AccessRequests);
 
-  protected readonly me = computed(() => {
-    const state = this.session.state();
-    return state.status === 'member' || state.status === 'not-invited' ? state.email : '';
-  });
+  protected readonly me = computed(() => signedInUser(this.session.state()).email);
   protected readonly pending = signal<AccessRequest[]>([]);
   protected readonly members = signal<Member[]>([]);
   protected readonly blockedEmails = signal<BlockedEmail[]>([]);

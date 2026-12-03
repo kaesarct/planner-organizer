@@ -1,13 +1,26 @@
 <mat-toolbar>
-  <a class="brand" routerLink="/">Trec1 Planner</a>
+  <a class="brand" routerLink="/">
+    <img src="icons/icon-96x96.png" alt="" width="36" height="36" />
+    Trec1 Planner
+  </a>
   <span class="spacer"></span>
-  @if (isAdmin()) {
-    <a mat-button routerLink="/admin">Amministrazione@if (pendingCount() > 0) { ({{ pendingCount() }})}</a>
-  }
   @if (signedIn()) {
-    <button mat-button type="button" (click)="signOut()">Esci</button>
+    <nav class="inline-nav" aria-label="Navigazione principale">
+      @for (link of links(); track link.path) {
+        <a mat-button [routerLink]="link.path">{{ link.label }}</a>
+      }
+      <button mat-button type="button" (click)="signOut()">Esci</button>
+    </nav>
+    <button mat-button type="button" class="menu-button" [matMenuTriggerFor]="menu">Menu</button>
+    <mat-menu #menu="matMenu">
+      @for (link of links(); track link.path) {
+        <a mat-menu-item [routerLink]="link.path">{{ link.label }}</a>
+      }
+      <button mat-menu-item type="button" (click)="signOut()">Esci</button>
+    </mat-menu>
   }
 </mat-toolbar>
+<div class="stripe" aria-hidden="true"></div>
 
 @if (state().status === 'loading') {
   <mat-progress-bar mode="indeterminate" aria-label="Caricamento" />

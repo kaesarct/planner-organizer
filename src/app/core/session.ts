@@ -10,6 +10,12 @@ export type SessionState =
 
 export type ResolvedSessionState = Exclude<SessionState, { status: 'loading' }>;
 
+export function signedInUser(state: SessionState): { email: string; isAdmin: boolean } {
+  return state.status === 'member' || state.status === 'not-invited'
+    ? { email: state.email, isAdmin: state.isAdmin }
+    : { email: '', isAdmin: false };
+}
+
 const LINK_EMAIL_KEY = 'trec1.emailForSignInLink';
 
 interface Evaluation {

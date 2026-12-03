@@ -8,10 +8,6 @@ export interface AccessRequest {
   requestedAt: Date | null;
 }
 
-export function formatDate(date: Date | null): string | null {
-  return date?.toLocaleDateString('it-IT', { timeZone: 'Europe/Rome' }) ?? null;
-}
-
 // Richieste di accesso, ognuno per sé: le vede, approva o rifiuta solo l'amministratore.
 @Injectable({ providedIn: 'root' })
 export class AccessRequests {

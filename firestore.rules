@@ -71,6 +71,79 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Autore e date li fissano le regole: chi crea o modifica non può firmare per un altro né scegliere l'ora.
+    function authoredKeys() {
+      return ['createdBy', 'createdAt', 'updatedBy', 'updatedAt'];
+    }
+
+    function isNewlyAuthored(data) {
+      return data.createdBy == myEmail()
+        && data.updatedBy == myEmail()
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function isAuthoredUpdate() {
+      return request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedBy == myEmail()
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function canDelete() {
+      return (isMember() && resource.data.createdBy == myEmail()) || isAdmin();
+    }
+
+    function hasExactly(data, keys) {
+      return data.keys().hasOnly(keys) && data.keys().hasAll(keys);
+    }
+
+    function isValidReport(data) {
+      return hasExactly(data, ['date', 'meetingType', 'body'].concat(authoredKeys()))
+        && data.date is timestamp
+        && data.meetingType in ['coca', 'consiglio', 'altro']
+        && data.body is string
+        && data.body.size() >= 1
+        && data.body.size() <= 20000;
+    }
+
+    match /reports/{reportId} {
+      allow read: if isMember();
+      allow create: if isMember() && isValidReport(request.resource.data) && isNewlyAuthored(request.resource.data);
+      allow update: if isMember() && isValidReport(request.resource.data) && isAuthoredUpdate();
+      allow delete: if canDelete();
+    }
+
+    // reportId entra in un percorso di exists(): solo caratteri degli id automatici, niente "/".
+    function isValidTask(data) {
+      return hasExactly(data, ['title', 'description', 'assignees', 'dueDate', 'status', 'reportId'].concat(authoredKeys()))
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 120
+        && data.description is string
+        && data.description.size() <= 2000
+        && data.assignees is list
+        && data.assignees.size() >= 1
+        && data.assignees.size() <= 10
+        && (data.dueDate == null || data.dueDate is timestamp)
+        && data.status in ['todo', 'doing', 'done']
+        && (data.reportId == null || (data.reportId is string && data.reportId.matches('^[A-Za-z0-9]{1,40}$')));
+    }
+
+    match /tasks/{taskId} {
+      allow read: if isMember();
+      allow create: if isMember()
+        && isValidTask(request.resource.data)
+        && isNewlyAuthored(request.resource.data)
+        && (request.resource.data.reportId == null
+          || exists(/databases/$(database)/documents/reports/$(request.resource.data.reportId)));
+      allow update: if isMember()
+        && isValidTask(request.resource.data)
+        && isAuthoredUpdate()
+        && request.resource.data.reportId == resource.data.reportId;
+      allow delete: if canDelete();
+    }
+
     match /blocked/{email} {
       allow read, delete: if isAdmin();
       allow create: if isAdmin()
