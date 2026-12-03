@@ -1,38 +1,56 @@
+# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+
+# Compiled output
+/dist
+/tmp
+/out-tsc
+/bazel-out
+
+# Node
+/node_modules
+npm-debug.log
+yarn-error.log
+
+# IDEs and editors
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/mcp.json
+.history/*
+
+# Miscellaneous
+/.angular/cache
+.sass-cache/
+/connect.lock
+/coverage
+/libpeerconnection.log
+testem.log
+/typings
+__screenshots__/
+
+# System files
+.DS_Store
+Thumbs.db
+
 # Firebase
 .firebase/
 firebase-debug.log
 firestore-debug.log
 ui-debug.log
 
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-env/
-venv/
-*.egg-info/
-
-# Node
-node_modules/
-package-lock.json
-
-# Secrets
+# Segreti e ambienti locali (mai nel repo)
 .env
-serviceAccountKey.json
-
-# Old files
-models/
-routers/
-schemas/
-services/
-templates/
-database/
-docs/
-*.db
-docker-compose.yml
-Dockerfile
-requirements.txt
-main.py
-database.py
+.env.*
+.venv/
+__pycache__/

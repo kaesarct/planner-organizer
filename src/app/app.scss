@@ -1,0 +1,27 @@
+.brand {
+  color: inherit;
+  text-decoration: none;
+  margin-right: 0.5rem;
+}
+
+mat-toolbar {
+  gap: 0.25rem;
+}
+
+@media (max-width: 400px) {
+  .brand {
+    font-size: 1rem;
+  }
+
+  mat-toolbar {
+    padding: 0 0.5rem;
+  }
+}
+
+.spacer {
+  flex: 1;
+}
+
+mat-progress-bar {
+  position: absolute;
+}

@@ -1,194 +1,84 @@
-# 🏕️ Clan Planner
+# Trec1 Planner
 
-App web per la gestione di eventi e task per clan scout AGESCI su **Firebase**.
+Planner della Comunità Capi: resoconti delle riunioni, incarichi e link al Google Calendar condiviso.
+Angular + Firebase (piano gratuito Spark), senza server.
 
-## 🚀 Quick Start
+- Produzione: https://trec1planner.web.app
+- Progetto Firebase: `clan-planner-a7091`, sito Hosting `trec1planner`
 
-### 1. Setup Firebase
-```bash
-npm install -g firebase-tools
-firebase login
-```
+## Requisiti
 
-### 2. Configura progetto
-1. Vai su https://console.firebase.google.com
-2. Clicca "Aggiungi progetto"
-3. Nome: **clan-planner**
-4. Abilita Google Analytics (opzionale)
+- Node.js ≥ 22.22.3 (richiesto da Angular 22)
+- Firebase CLI (`npm install -g firebase-tools`)
+- Java ≥ 21, per l'emulatore di Firestore
 
-### 3. Inizializza Firebase
-```bash
-firebase init
-```
+## Sviluppo in locale
 
-Seleziona:
-- ✅ Firestore
-- ✅ Hosting
-
-### 4. Ottieni configurazione Firebase
-1. Firebase Console > Impostazioni progetto
-2. Scorri fino a "Le tue app"
-3. Clicca sull'icona web `</>`
-4. Copia la configurazione e incolla in `public/js/app.js`
-
-### 5. Abilita Authentication
-1. Firebase Console > Authentication
-2. Clicca "Inizia"
-3. Abilita "Email/Password"
-4. Vai su Templates e configura email di verifica
-
-### 6. Deploy
-```bash
-firebase deploy
-```
-
-### 7. Accedi
-`https://clan-planner.web.app`
-
-## 🏗️ Architettura
-
-- **Frontend**: HTML + Bootstrap + JavaScript (Firebase Hosting)
-- **Database**: Firestore (NoSQL)
-- **Auth**: Firebase Authentication con verifica email
-- **Real-time**: Aggiornamenti automatici
-
-## 📁 Struttura
-
-```
-clan-planner/
-├── public/              # Frontend statico
-│   ├── index.html       # SPA principale
-│   ├── css/
-│   │   └── style.css
-│   └── js/
-│       └── app.js       # Firebase SDK + logica
-├── firestore.rules      # Security rules
-├── firestore.indexes.json
-├── firebase.json
-└── README.md
-```
-
-## 🎯 Funzionalità
-
-✅ **Dashboard**: Overview e statistiche real-time  
-✅ **Gestione Eventi**: Riunioni, uscite, campi con calendario  
-✅ **Sistema Task**: Kanban board con 4 stati  
-✅ **Authentication**: Email/Password con verifica email  
-✅ **Permessi**: Ruoli Admin, Reviewer, Base  
-✅ **Mappe**: Integrazione OpenStreetMap e Google Maps  
-✅ **Calendario**: Export Google Calendar e iCal  
-
-## 📊 Database Firestore
-
-### Collection: users
-```javascript
-{
-  uid: string,
-  name: string,
-  email: string,
-  role: "base" | "reviewer" | "admin",
-  created_at: timestamp
-}
-```
-
-### Collection: events
-```javascript
-{
-  title: string,
-  description: string,
-  type: "riunione" | "uscita" | "campo" | "consiglio",
-  start_date: string (datetime-local),
-  end_date: string (datetime-local),
-  location: string,
-  location_lat: number,
-  location_lng: number,
-  created_by: string (uid),
-  created_at: timestamp
-}
-```
-
-### Collection: tasks
-```javascript
-{
-  title: string,
-  description: string,
-  status: "pending" | "in_progress" | "completed" | "cancelled",
-  priority: "low" | "medium" | "high",
-  due_date: string (date),
-  assigned_to: string (uid),
-  created_by: string (uid),
-  visible: boolean,
-  created_at: timestamp
-}
-```
-
-### Collection: permissions
-```javascript
-{
-  // Document ID: "base" | "reviewer" | "admin"
-  event_create: boolean,
-  event_edit: boolean,
-  event_delete: boolean,
-  event_field_title: boolean,
-  event_field_description: boolean,
-  event_field_type: boolean,
-  event_field_location: boolean,
-  event_field_start_date: boolean,
-  event_field_end_date: boolean,
-  task_create: boolean,
-  task_edit: boolean,
-  task_delete: boolean,
-  task_field_title: boolean,
-  task_field_description: boolean,
-  task_field_status: boolean,
-  task_field_priority: boolean,
-  task_field_due_date: boolean,
-  task_field_assigned: boolean
-}
-```
-
-## 🔒 Security Rules
-
-Le regole Firestore garantiscono:
-- Solo utenti autenticati possono accedere
-- Admin/Reviewer possono creare eventi
-- Gli utenti possono modificare solo i propri task
-- Solo admin possono modificare i permessi
-
-## 🎨 Design
-
-- **Bootstrap 5** per UI responsive
-- **Colori Scout**: Verde #2E7D32
-- **SPA** con routing client-side
-- **Firebase SDK** per real-time data
-
-## 💰 Costi
-
-**Piano Spark (Gratuito)**:
-- 50K letture/giorno Firestore
-- 20K scritture/giorno
-- 1GB storage
-- 10GB hosting/mese
-
-Perfetto per clan scout! 🎯
-
-## 🛠️ Comandi Utili
+In sviluppo l'app usa solo gli emulatori, con il progetto fittizio `demo-trec1planner`: non può raggiungere i dati di produzione.
 
 ```bash
-# Deploy completo
-firebase deploy
+npm install
+npm run emulators   # terminale 1: emulatori Auth e Firestore (UI su http://127.0.0.1:4000)
+npm start           # terminale 2: app su http://localhost:4200
+```
 
-# Deploy singolo
-firebase deploy --only hosting
+In sviluppo l'accesso passa dall'emulatore Auth: "Accedi con Google" apre una finestra in cui si crea un account finto, e i link via email non vengono spediti ma compaiono nella UI degli emulatori (http://127.0.0.1:4000/auth). I capi invitati e `config/admin` si creano dalla stessa UI (http://127.0.0.1:4000/firestore).
+
+## Test e build
+
+```bash
+npm test             # test dei componenti Angular
+npm run test:rules   # test delle Security Rules: richiede "npm run emulators" acceso
+npm run build
+```
+
+I test delle regole svuotano il database dell'emulatore a ogni caso: i dati inseriti a mano in sviluppo vanno persi.
+L'emulatore ricarica da solo `firestore.rules` quando il file cambia.
+Non si usa `firebase emulators:exec` perché su Windows lascia acceso il processo Java dell'emulatore, che occupa la porta 8080.
+
+## Pubblicazione
+
+```bash
+npm run build
 firebase deploy --only firestore:rules
-
-# Logs
-firebase functions:log
-
-# Emulatori locali
-firebase emulators:start
+firebase deploy --only hosting:trec1planner
 ```
 
----
+Le Security Rules vanno pubblicate solo dopo che i loro test passano sull'emulatore.
 
-**Clan Planner** - Gestione clan nel cloud! ☁️🏕️
+### Configurazione della Console (una volta sola)
+
+- **Authentication → Metodo di accesso**: Google attivo; "Email/password" attivo con "Link via email (accesso senza password)" attivo.
+- **Authentication → Impostazioni → Domini autorizzati**: `trec1planner.web.app`.
+- **Authentication → Impostazioni → Azioni utente**: protezione dall'enumerazione delle email attiva.
+- **Impostazioni progetto → Generali → Nome pubblico**: "Trec1 Planner" (compare nel popup di Google).
+- **Firestore → documento `config/admin`** con il campo `uid` (stringa) uguale all'UID dell'account amministratore (Authentication → Utenti). Da creare dopo il primo accesso dell'amministratore. Poi l'amministratore chiede l'accesso per sé dalla pagina "non invitato" e lo approva dalla pagina Amministrazione.
+
+### Header di sicurezza
+
+Sono in `firebase.json` (CSP, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`). Se si aggiunge un servizio esterno va aggiunto alla CSP. Attenzione: le richieste passano dal service worker, che obbedisce a `connect-src`: anche gli script esterni (es. `apis.google.com`) devono comparire lì, altrimenti il service worker risponde 504. L'emulatore di Hosting non applica gli header: vanno verificati sul sito pubblicato. La build non incorpora CSS critico inline (`inlineCritical: false`) perché richiederebbe uno script inline vietato dalla CSP.
+
+## Configurazione Firebase
+
+In produzione l'app legge la configurazione da `/__/firebase/init.json`, fornito da Firebase Hosting: nel codice non c'è nessuna chiave.
+
+## Vincolo di costo
+
+Si usano solo servizi gratuiti del piano Spark, che non ha un metodo di pagamento collegato: oltre le quote il servizio si ferma, ma non c'è addebito. **Non passare al piano Blaze.** Non disponibili su Spark: Cloud Functions, Cloud Storage, accesso via SMS.
+
+## Scelte tecniche
+
+| Scelta | Motivo |
+| --- | --- |
+| Firestore Lite (`firebase/firestore/lite`) | Pacchetto iniziale da 750 KB a 401 KB. Niente aggiornamenti in tempo reale né cache offline, che la prima versione non richiede. Per averli: passare gli import a `firebase/firestore` |
+| Firebase JS SDK senza AngularFire | Una dipendenza in meno |
+| Nessun server | Le Security Rules sono l'unico controllo d'accesso |
+| Font di sistema | Nessuna richiesta a Google Fonts (indirizzo IP a terzi) e nessun file da scaricare |
+
+## Rischi accettati
+
+| Data | Rischio | Motivazione | Ricontrollo |
+| --- | --- | --- | --- |
+| 2026-12-02 | `npm audit`: 4 vulnerabilità "high" in `@grpc/grpc-js` 1.9.x (GHSA-m9gg-hp2v-232j, GHSA-f596-whhp-79r4), dipendenza di `@firebase/firestore` | La libreria serve solo alla versione Node.js di Firestore e non entra nel pacchetto per il browser (verificato sulla build); le falle riguardano comportamenti lato server. La correzione proposta da npm riporterebbe Firebase alla 9.14 | A ogni aggiornamento di `firebase` |
+| 2026-12-03 | CSP con `style-src 'unsafe-inline'` | Angular e Material inseriscono stili a runtime e Firebase Hosting non può generare un nonce per richiesta; gli script restano limitati a `'self'` e `apis.google.com` | Se si passa a un hosting con server |
+| 2026-12-03 | Il link via email richiede il provider "Email/password": chiunque può creare un account con password | Senza email verificata le regole negano tutto; anche verificando l'email si può solo chiedere l'accesso, come con Google, e l'ingresso resta soggetto all'approvazione dell'amministratore | — |

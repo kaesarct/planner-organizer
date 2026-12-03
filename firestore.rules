@@ -1,57 +1,82 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAuthenticated() {
-      return request.auth != null;
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
     }
-    
+
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+
     function isAdmin() {
-      return isAuthenticated() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      return signedIn()
+        && exists(/databases/$(database)/documents/config/admin)
+        && get(/databases/$(database)/documents/config/admin).data.uid == request.auth.uid;
     }
-    
-    function isReviewer() {
-      return isAuthenticated() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'reviewer'];
+
+    function isMember() {
+      return signedIn() && exists(/databases/$(database)/documents/members/$(myEmail()));
     }
-    
-    function canManageReports() {
-      return isAuthenticated() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'reviewer', 'segretario'];
+
+    function isValidEmailId(id) {
+      return id.size() <= 254
+        && id == id.lower()
+        && id.matches('^[^@\\s/]+@[^@\\s/]+\\.[^@\\s/]+$');
     }
-    
-    match /users/{userId} {
-      allow read: if isAuthenticated();
-      allow create: if isAuthenticated();
-      allow update, delete: if isAdmin();
+
+    function isValidName(name) {
+      return name is string && name.size() >= 1 && name.size() <= 80;
     }
-    
-    match /events/{eventId} {
-      allow read: if isAuthenticated();
-      allow create: if isReviewer();
-      allow update, delete: if isReviewer() || resource.data.created_by == request.auth.uid;
+
+    // Creato a mano da Firebase Console: { uid: <UID dell'amministratore> }. Mai scrivibile dall'app.
+    match /config/admin {
+      allow get: if isAdmin();
     }
-    
-    match /tasks/{taskId} {
-      allow read: if isAuthenticated();
-      allow create: if isReviewer();
-      allow update: if isReviewer() || resource.data.assigned_to == request.auth.uid || resource.data.created_by == request.auth.uid;
-      allow delete: if isReviewer() || resource.data.created_by == request.auth.uid;
+
+    function isBlocked(email) {
+      return exists(/databases/$(database)/documents/blocked/$(email));
     }
-    
-    match /permissions/{role} {
-      allow read: if isAuthenticated();
-      allow write: if isAdmin();
-    }
-    
-    match /polls/{pollId} {
-      allow read: if isAuthenticated();
-      allow create: if isAuthenticated() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['segretario', 'reviewer', 'admin'];
-      allow update: if isAuthenticated();
+
+    // I capi leggono l'elenco (servirà per assegnare i task); solo l'amministratore li gestisce.
+    match /members/{email} {
+      allow read: if isMember() || isAdmin();
+      allow create: if isAdmin()
+        && isValidEmailId(email)
+        && !isBlocked(email)
+        && request.resource.data.keys().hasOnly(['name', 'approvedAt'])
+        && request.resource.data.keys().hasAll(['name', 'approvedAt'])
+        && isValidName(request.resource.data.name)
+        && request.resource.data.approvedAt == request.time;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+        && isValidName(request.resource.data.name);
       allow delete: if isAdmin();
     }
-    
-    match /reports/{reportId} {
-      allow read: if isAuthenticated();
-      allow create: if canManageReports();
+
+    // Richiesta di accesso, solo per sé stessi. Una per email, non modificabile; la vede e la decide l'amministratore.
+    match /requests/{email} {
+      allow get: if isAdmin() || (signedIn() && email == myEmail());
+      allow list: if isAdmin();
+      allow create: if signedIn()
+        && email == myEmail()
+        && isValidEmailId(email)
+        && !exists(/databases/$(database)/documents/members/$(email))
+        && !isBlocked(email)
+        && request.resource.data.keys().hasOnly(['name', 'requestedAt'])
+        && request.resource.data.keys().hasAll(['name', 'requestedAt'])
+        && isValidName(request.resource.data.name)
+        && request.resource.data.requestedAt == request.time;
       allow delete: if isAdmin();
+    }
+
+    match /blocked/{email} {
+      allow read, delete: if isAdmin();
+      allow create: if isAdmin()
+        && isValidEmailId(email)
+        && request.resource.data.keys().hasOnly(['blockedAt'])
+        && request.resource.data.blockedAt == request.time;
     }
   }
 }

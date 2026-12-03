@@ -1,0 +1,23 @@
+<mat-toolbar>
+  <a class="brand" routerLink="/">Trec1 Planner</a>
+  <span class="spacer"></span>
+  @if (isAdmin()) {
+    <a mat-button routerLink="/admin">Amministrazione@if (pendingCount() > 0) { ({{ pendingCount() }})}</a>
+  }
+  @if (signedIn()) {
+    <button mat-button type="button" (click)="signOut()">Esci</button>
+  }
+</mat-toolbar>
+
+@if (state().status === 'loading') {
+  <mat-progress-bar mode="indeterminate" aria-label="Caricamento" />
+}
+
+@if (state().status === 'error') {
+  <main class="page">
+    <p class="error" role="alert">Non è stato possibile verificare l'accesso. Controlla la connessione e riprova.</p>
+    <button mat-flat-button type="button" (click)="reload()">Riprova</button>
+  </main>
+} @else {
+  <router-outlet />
+}
